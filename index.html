@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Juegos interactivos de Lengua para 4º de Primaria - Colegio Santa María">
+<title>Juegos de Lengua · 4º Primaria</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Bungee&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { font-family: 'Fredoka', system-ui, sans-serif; }
+  #root { min-height: 100vh; }
+  .loading { display: flex; align-items: center; justify-content: center; min-height: 100vh; font-family: 'Fredoka', system-ui, sans-serif; color: #1E5C4A; }
+</style>
+
+</head>
+<body>
+<div id="root"><div class="loading">Cargando juegos…</div></div>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect } = React;
+
+/* ============================================================
+   ICONOS (SVG inline, reemplazan a lucide-react)
+   ============================================================ */
+const iconBase = (className, style, extra = {}) => ({
+  xmlns: "http://www.w3.org/2000/svg",
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 2,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  width: "1em",
+  height: "1em",
+  className,
+  style,
+  ...extra,
+});
+
+const Star = ({ className, style }) => (
+  <svg {...iconBase(className, style)}>
+    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+  </svg>
+);
+const Check = ({ className, style }) => (
+  <svg {...iconBase(className, style)}>
+    <polyline points="20 6 9 17 4 12" />
+  </svg>
+);
+const X = ({ className, style }) => (
+  <svg {...iconBase(className, style)}>
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
+  </svg>
+);
+const Home = ({ className, style }) => (
+  <svg {...iconBase(className, style)}>
+    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+    <polyline points="9 22 9 12 15 12 15 22" />
+  </svg>
+);
+const RotateCcw = ({ className, style }) => (
+  <svg {...iconBase(className, style)}>
+    <polyline points="1 4 1 10 7 10" />
+    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+  </svg>
+);
+const PartyPopper = ({ className, style }) => (
+  <svg {...iconBase(className, style)}>
+    <path d="M5.8 11.3 2 22l10.7-3.79" />
+    <path d="M4 3h.01" />
+    <path d="M22 8h.01" />
+    <path d="M15 2h.01" />
+    <path d="M22 20h.01" />
+    <path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10" />
+    <path d="m22 13-1.99-.11a2.9 2.9 0 0 0-3.09 1.98 1.74 1.74 0 0 1-2.12 1.15h-.38a1.74 1.74 0 0 0-1.82 1.48L13 19" />
+    <path d="M11 2a7.5 7.5 0 0 0-1.68 2" />
+    <path d="M19 12a7.5 7.5 0 0 0-2-1.68" />
+    <path d="m14 16-3-3" />
+    <path d="M6 18.7 7.3 20" />
+    <path d="m6 9 3 3" />
+  </svg>
+);
+
+const FONTS_LINK = "https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Bungee&display=swap";
+
+const PALETTE = {
+  bg: '#F0EBE1',
+  ink: '#0D0D0D',
+  green: '#1E5C4A',
+  teal: '#4AADA0',
+  orange: '#C8692A',
+  red: '#D64545',
+  cream: '#FAF6EE',
+};
+
+/* ====================== DATOS DE EJERCICIOS ====================== */
+
+const EX3_VERBS = [
+  { w: 'como',        t: 'presente' },
+  { w: 'escribe',     t: 'presente' },
+  { w: 'estudio',     t: 'presente' },
+  { w: 'jugarás',     t: 'futuro'   },
+  { w: 'viviremos',   t: 'futuro'   },
+  { w: 'irán',        t: 'futuro'   },
+  { w: 'salté',       t: 'pasado'   },
+  { w: 'corrió',      t: 'pasado'   },
+  { w: 'bebieron',    t: 'pasado'   },
+];
+
+const EX4_ITEMS = [
+  {
+    base: 'cariñosa', suffix: 'osa',
+    options: ['hermosa', 'graciosa', 'nocturna', 'creativa', 'perezosa', 'amable'],
+    correct: ['hermosa', 'graciosa', 'perezosa'],
+  },
+  {
+    base: 'aceptable', suffix: 'able',
+    options: ['amable', 'saludable', 'valioso', 'agradable', 'activo', 'deliciosa'],
+    correct: ['amable', 'saludable', 'agradable'],
+  },
+  {
+    base: 'delicioso', suffix: 'oso',
+    options: ['cariñoso', 'valioso', 'educativo', 'meloso', 'amable', 'aceptable'],
+    correct: ['cariñoso', 'valioso', 'meloso'],
+  },
+  {
+    base: 'deportivo', suffix: 'ivo',
+    options: ['activo', 'creativo', 'hermoso', 'educativo', 'agradable', 'peligroso'],
+    correct: ['activo', 'creativo', 'educativo'],
+  },
+];
+
+const EX5_WORDS = [
+  { before: 'constru', after: 'ó',    correct: 'y'  },
+  { before: 'pi',      after: 'aron', correct: 'll' },
+  { before: 'hu',      after: 'e',    correct: 'y'  },
+  { before: 'le',      after: 'eron', correct: 'y'  },
+  { before: 'ga',      after: 'ina',  correct: 'll' },
+  { before: 'o',       after: 'eron', correct: 'y'  },
+  { before: 'ca',      after: 'e',    correct: 'll' },
+  { before: 'ca',      after: 'ó',    correct: 'y'  },
+];
+
+// Texto para localizar verbos (Ej 6). Los índices marcan qué palabras son verbos.
+const EX6_TEXT = [
+  { w: 'Ayer',        v: false },
+  { w: 'fuimos',      v: true  },
+  { w: 'al',          v: false },
+  { w: 'parque.',     v: false },
+  { w: 'Marta',       v: false },
+  { w: 'jugó',        v: true  },
+  { w: 'al',          v: false },
+  { w: 'baloncesto',  v: false },
+  { w: 'mientras',    v: false },
+  { w: 'yo',          v: false },
+  { w: 'leía',        v: true  },
+  { w: 'un',          v: false },
+  { w: 'libro.',      v: false },
+  { w: 'Mañana',      v: false },
+  { w: 'volveremos',  v: true  },
+  { w: 'con',         v: false },
+  { w: 'nuestros',    v: false },
+  { w: 'amigos.',     v: false },
+];
+
+const EX7_VERBS = [
+  { verb: 'escribe',    persona: '3ª', numero: 'singular', tiempo: 'presente' },
+  { verb: 'jugasteis',  persona: '2ª', numero: 'plural',   tiempo: 'pasado'   },
+  { verb: 'vivirán',    persona: '3ª', numero: 'plural',   tiempo: 'futuro'   },
+  { verb: 'comimos',    persona: '1ª', numero: 'plural',   tiempo: 'pasado'   },
+];
+
+const MENU_ITEMS = [
+  { id: 'ex3', num: 1, title: 'Viaje en el tiempo',   sub: 'Clasifica los verbos: presente, futuro y pasado', emoji: '⏳' },
+  { id: 'ex4', num: 2, title: 'Cazador de sufijos',   sub: 'Encuentra los adjetivos que comparten sufijo',     emoji: '🔎' },
+  { id: 'ex5', num: 3, title: '¿Ll o Y?',              sub: 'Elige la letra correcta en cada palabra',          emoji: '✏️' },
+  { id: 'ex6', num: 4, title: 'Caza-verbos',          sub: 'Clic en los 4 verbos que hay en el texto',         emoji: '🎯' },
+  { id: 'ex7', num: 5, title: 'Detective verbal',     sub: 'Analiza persona, número y tiempo',                 emoji: '🕵️' },
+];
+
+/* ====================== APP PRINCIPAL ====================== */
+
+function App() {
+  const [screen, setScreen] = useState('menu');
+  const [stars, setStars]   = useState({}); // { ex3: 3, ex4: 2, ... }
+
+  const finish = (id, earnedStars) => {
+    setStars((s) => ({ ...s, [id]: Math.max(s[id] || 0, earnedStars) }));
+    setScreen('menu');
+  };
+
+  const resetAll = () => {
+    setStars({});
+    setScreen('menu');
+  };
+
+  const totalStars   = Object.values(stars).reduce((a, b) => a + b, 0);
+  const allCompleted = MENU_ITEMS.every((m) => stars[m.id] !== undefined);
+
+  return (
+    <div
+      className="min-h-screen w-full"
+      style={{
+        background: `radial-gradient(circle at 10% 0%, ${PALETTE.teal}22, transparent 40%), radial-gradient(circle at 90% 100%, ${PALETTE.orange}22, transparent 40%), ${PALETTE.bg}`,
+        fontFamily: "'Fredoka', system-ui, sans-serif",
+        color: PALETTE.ink,
+      }}
+    >
+      <style>{`
+        @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+        @keyframes sparkle { 0% { transform: scale(0) rotate(0); opacity: 0; } 50% { opacity: 1; } 100% { transform: scale(1.4) rotate(180deg); opacity: 0; } }
+        .pop { animation: pop .3s ease-out; }
+        .shake { animation: shake .4s ease-in-out; }
+        .float { animation: float 3s ease-in-out infinite; }
+        .display-font { font-family: 'Bungee', system-ui, sans-serif; letter-spacing: .02em; }
+        .btn-3d { box-shadow: 0 4px 0 rgba(0,0,0,.18); transition: transform .1s, box-shadow .1s; }
+        .btn-3d:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+        .card { box-shadow: 0 6px 0 rgba(0,0,0,.08), 0 14px 30px rgba(0,0,0,.06); }
+      `}</style>
+
+```
+  <div className="max-w-4xl mx-auto px-4 py-6 md:py-10">
+    {screen === 'menu' && (
+      <Menu
+        stars={stars}
+        totalStars={totalStars}
+        allCompleted={allCompleted}
+        onPick={(id) => setScreen(id)}
+        onReset={resetAll}
+      />
+    )}
+    {screen === 'ex3' && <Exercise3 onBack={() => setScreen('menu')} onFinish={(s) => finish('ex3', s)} />}
+    {screen === 'ex4' && <Exercise4 onBack={() => setScreen('menu')} onFinish={(s) => finish('ex4', s)} />}
+    {screen === 'ex5' && <Exercise5 onBack={() => setScreen('menu')} onFinish={(s) => finish('ex5', s)} />}
+    {screen === 'ex6' && <Exercise6 onBack={() => setScreen('menu')} onFinish={(s) => finish('ex6', s)} />}
+    {screen === 'ex7' && <Exercise7 onBack={() => setScreen('menu')} onFinish={(s) => finish('ex7', s)} />}
+  </div>
+</div>
+```
+
+);
+}
+
+/* ====================== MENÚ ====================== */
+
+function Menu({ stars, totalStars, allCompleted, onPick, onReset }) {
+const maxStars = MENU_ITEMS.length * 3;
+return (
+<div className="pop">
+<header className="text-center mb-8 md:mb-10">
+<div className=“inline-block px-4 py-1 rounded-full text-xs md:text-sm font-semibold mb-3”
+style={{ background: PALETTE.green, color: PALETTE.cream }}>
+LENGUA · 4º PRIMARIA
+</div>
+<h1 className=“display-font text-4xl md:text-6xl leading-tight” style={{ color: PALETTE.green }}>
+Misión:<br />¡repaso total!
+</h1>
+<p className="mt-3 text-base md:text-lg opacity-80">Elige una misión y consigue las 3 estrellas ⭐</p>
+
+```
+    <div className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-full"
+         style={{ background: PALETTE.cream, border: `2px solid ${PALETTE.green}` }}>
+      <Star className="w-5 h-5" style={{ color: PALETTE.orange, fill: PALETTE.orange }} />
+      <span className="font-semibold">{totalStars} / {maxStars}</span>
+    </div>
+  </header>
+
+  <div className="grid gap-4 md:grid-cols-2">
+    {MENU_ITEMS.map((item, i) => {
+      const earned = stars[item.id];
+      return (
+        <button
+          key={item.id}
+          onClick={() => onPick(item.id)}
+          className="card text-left p-5 rounded-2xl transition-transform hover:-translate-y-1"
+          style={{
+            background: PALETTE.cream,
+            border: `3px solid ${earned !== undefined ? PALETTE.green : PALETTE.ink}15`,
+          }}
+        >
+          <div className="flex items-start gap-4">
+            <div className="text-4xl md:text-5xl float" style={{ animationDelay: `${i * 0.2}s` }}>{item.emoji}</div>
+            <div className="flex-1">
+              <div className="text-xs font-semibold opacity-60">MISIÓN {item.num}</div>
+              <div className="display-font text-lg md:text-xl leading-tight" style={{ color: PALETTE.green }}>
+                {item.title}
+              </div>
+              <div className="text-sm opacity-75 mt-1">{item.sub}</div>
+              <div className="flex gap-1 mt-2">
+                {[1, 2, 3].map((n) => (
+                  <Star key={n} className="w-4 h-4"
+                        style={{
+                          color: earned >= n ? PALETTE.orange : `${PALETTE.ink}25`,
+                          fill:  earned >= n ? PALETTE.orange : 'transparent',
+                        }} />
+                ))}
+              </div>
+            </div>
+          </div>
+        </button>
+      );
+    })}
+  </div>
+
+  {allCompleted && (
+    <div className="mt-8 p-6 rounded-2xl text-center pop"
+         style={{ background: PALETTE.green, color: PALETTE.cream }}>
+      <PartyPopper className="w-10 h-10 mx-auto mb-2" />
+      <div className="display-font text-2xl md:text-3xl">¡Misión cumplida!</div>
+      <div className="mt-1 opacity-90">Has conseguido {totalStars} de {maxStars} estrellas</div>
+      <button onClick={onReset}
+              className="btn-3d mt-4 px-5 py-2 rounded-xl font-semibold"
+              style={{ background: PALETTE.orange, color: PALETTE.cream }}>
+        <RotateCcw className="w-4 h-4 inline mr-1" /> Empezar de nuevo
+      </button>
+    </div>
+  )}
+</div>
+```
+
+);
+}
+
+/* ====================== LAYOUT DE EJERCICIO ====================== */
+
+function ExerciseFrame({ num, title, instruction, onBack, children }) {
+return (
+<div className="pop">
+<div className="flex items-center justify-between mb-4">
+<button onClick={onBack}
+className=“btn-3d px-3 py-2 rounded-xl font-semibold inline-flex items-center gap-1”
+style={{ background: PALETTE.cream, border: `2px solid ${PALETTE.ink}20` }}>
+<Home className="w-4 h-4" /> Menú
+</button>
+<div className="text-xs md:text-sm font-semibold opacity-70">MISIÓN {num}</div>
+</div>
+
+```
+  <h2 className="display-font text-2xl md:text-4xl leading-tight mb-1" style={{ color: PALETTE.green }}>
+    {title}
+  </h2>
+  <p className="text-sm md:text-base opacity-80 mb-5">{instruction}</p>
+
+  {children}
+</div>
+```
+
+);
+}
+
+/* ====================== EJERCICIO 3 – TIEMPOS VERBALES ====================== */
+
+function Exercise3({ onBack, onFinish }) {
+const [placements, setPlacements] = useState({}); // { verbo: ‘presente’ | ‘futuro’ | ‘pasado’ }
+const [selected, setSelected]     = useState(null);
+const [checked, setChecked]       = useState(false);
+
+const columns = [
+{ id: ‘presente’, label: ‘PRESENTE’, icon: ‘☀️’ },
+{ id: ‘futuro’,   label: ‘FUTURO’,   icon: ‘🚀’ },
+{ id: ‘pasado’,   label: ‘PASADO’,   icon: ‘📜’ },
+];
+
+const handlePick = (verb) => {
+if (checked) return;
+if (placements[verb]) {
+const c = { …placements }; delete c[verb]; setPlacements(c);
+setSelected(null); return;
+}
+setSelected(verb);
+};
+
+const handleDrop = (colId) => {
+if (!selected || checked) return;
+setPlacements({ …placements, [selected]: colId });
+setSelected(null);
+};
+
+const allPlaced = Object.keys(placements).length === EX3_VERBS.length;
+const correctCount = EX3_VERBS.filter((v) => placements[v.w] === v.t).length;
+
+const handleCheck = () => setChecked(true);
+const handleReset = () => { setPlacements({}); setSelected(null); setChecked(false); };
+
+const earnedStars = correctCount === EX3_VERBS.length ? 3 : correctCount >= 7 ? 2 : correctCount >= 5 ? 1 : 0;
+
+return (
+<ExerciseFrame num={1} title="Viaje en el tiempo"
+instruction="Toca un verbo y luego la columna donde va. Si te equivocas, vuelve a tocarlo para recuperarlo."
+onBack={onBack}>
+
+```
+  {/* Pool de verbos */}
+  <div className="p-4 rounded-2xl mb-4"
+       style={{ background: PALETTE.cream, border: `2px dashed ${PALETTE.ink}20` }}>
+    <div className="text-xs font-bold opacity-70 mb-2">VERBOS</div>
+    <div className="flex flex-wrap gap-2">
+      {EX3_VERBS.map((v) => {
+        const placed = placements[v.w];
+        const isSelected = selected === v.w;
+        const correct = checked && placed === v.t;
+        const wrong   = checked && placed && placed !== v.t;
+        return (
+          <button
+            key={v.w}
+            onClick={() => handlePick(v.w)}
+            disabled={checked && correct}
+            className={`btn-3d px-3 py-2 rounded-xl font-semibold ${wrong ? 'shake' : ''}`}
+            style={{
+              background: placed ? `${PALETTE.ink}10` : PALETTE.bg,
+              color: placed ? `${PALETTE.ink}60` : PALETTE.ink,
+              border: `2px solid ${isSelected ? PALETTE.orange : (correct ? PALETTE.green : wrong ? PALETTE.red : `${PALETTE.ink}20`)}`,
+              textDecoration: placed && !checked ? 'line-through' : 'none',
+            }}>
+            {v.w}
+          </button>
+        );
+      })}
+    </div>
+  </div>
+
+  {/* Columnas */}
+  <div className="grid md:grid-cols-3 gap-3">
+    {columns.map((c) => {
+      const items = EX3_VERBS.filter((v) => placements[v.w] === c.id);
+      return (
+        <button key={c.id} onClick={() => handleDrop(c.id)} disabled={checked || !selected}
+          className="card text-left p-4 rounded-2xl min-h-[140px] transition-all"
+          style={{
+            background: PALETTE.cream,
+            border: `3px solid ${selected ? PALETTE.orange : `${PALETTE.ink}15`}`,
+            cursor: selected && !checked ? 'pointer' : 'default',
+          }}>
+          <div className="display-font text-lg mb-2" style={{ color: PALETTE.green }}>
+            {c.icon} {c.label}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {items.map((v) => {
+              const ok = v.t === c.id;
+              return (
+                <span key={v.w} className="px-2 py-1 rounded-lg text-sm font-semibold"
+                  style={{
+                    background: checked ? (ok ? `${PALETTE.green}22` : `${PALETTE.red}22`) : `${PALETTE.teal}22`,
+                    color: checked ? (ok ? PALETTE.green : PALETTE.red) : PALETTE.ink,
+                    border: `1.5px solid ${checked ? (ok ? PALETTE.green : PALETTE.red) : PALETTE.teal}`,
+                  }}>
+                  {v.w}
+                </span>
+              );
+            })}
+          </div>
+        </button>
+      );
+    })}
+  </div>
+
+  {/* Controles */}
+  <div className="mt-5 flex flex-wrap items-center gap-3">
+    {!checked ? (
+      <button onClick={handleCheck} disabled={!allPlaced}
+        className="btn-3d px-5 py-3 rounded-xl font-bold"
+        style={{ background: allPlaced ? PALETTE.green : `${PALETTE.ink}30`, color: PALETTE.cream }}>
+        <Check className="w-5 h-5 inline mr-1" /> Comprobar
+      </button>
+    ) : (
+      <FinishBar correct={correctCount} total={EX3_VERBS.length} stars={earnedStars}
+                 onRetry={handleReset} onDone={() => onFinish(earnedStars)} />
+    )}
+  </div>
+</ExerciseFrame>
+```
+
+);
+}
+
+/* ====================== EJERCICIO 4 – SUFIJOS ====================== */
+
+function Exercise4({ onBack, onFinish }) {
+const [idx, setIdx] = useState(0);
+const [phase, setPhase] = useState(‘suffix’); // ‘suffix’ | ‘options’ | ‘done’
+const [selectedChars, setSelectedChars] = useState(new Set());
+const [picked, setPicked] = useState([]);
+const [score, setScore] = useState(0);
+const [msg, setMsg] = useState(null);
+
+const item = EX4_ITEMS[idx];
+
+// Fase 1: el alumno debe marcar TODAS las letras del sufijo y confirmar
+const baseChars = item.base.split(’’);
+const suffixStart = item.base.length - item.suffix.length;
+const correctIndices = [];
+for (let i = suffixStart; i < item.base.length; i++) correctIndices.push(i);
+
+const toggleChar = (i) => {
+if (phase !== ‘suffix’) return;
+const next = new Set(selectedChars);
+next.has(i) ? next.delete(i) : next.add(i);
+setSelectedChars(next);
+setMsg(null);
+};
+
+const handleConfirmSuffix = () => {
+if (phase !== ‘suffix’ || selectedChars.size === 0) return;
+const sel = […selectedChars].sort((a, b) => a - b);
+const correct =
+sel.length === correctIndices.length &&
+sel.every((v, i) => v === correctIndices[i]);
+if (correct) {
+setMsg({ ok: true, text: `¡Muy bien! "-${item.suffix}" es el sufijo.` });
+setScore((s) => s + 1);
+setTimeout(() => { setPhase(‘options’); setMsg(null); }, 900);
+} else {
+setMsg({ ok: false, text: ‘Casi. Revisa: marca todas las letras del sufijo (están al final).’ });
+}
+};
+
+const handleOptionClick = (opt) => {
+if (phase !== ‘options’ || picked.includes(opt)) return;
+const correct = item.correct.includes(opt);
+const next = […picked, { w: opt, ok: correct }];
+setPicked(next);
+if (correct) setScore((s) => s + 1);
+
+```
+const correctPicked = next.filter((p) => p.ok).length;
+if (correctPicked === item.correct.length) {
+  setTimeout(() => {
+    if (idx < EX4_ITEMS.length - 1) {
+      setIdx(idx + 1); setPhase('suffix'); setPicked([]); setSelectedChars(new Set());
+    } else {
+      setPhase('done');
+    }
+  }, 900);
+}
+```
+
+};
+
+const maxScore = EX4_ITEMS.length * (1 + 3); // 1 por sufijo + 3 correctos
+const earnedStars = score >= maxScore ? 3 : score >= maxScore - 3 ? 2 : score >= maxScore - 6 ? 1 : 0;
+
+if (phase === ‘done’) {
+return (
+<ExerciseFrame num={2} title="Cazador de sufijos" instruction="" onBack={onBack}>
+<FinishBar correct={score} total={maxScore} stars={earnedStars}
+onRetry={() => { setIdx(0); setPhase(‘suffix’); setPicked([]); setScore(0); setSelectedChars(new Set()); }}
+onDone={() => onFinish(earnedStars)} />
+</ExerciseFrame>
+);
+}
+
+return (
+<ExerciseFrame num={2} title=“Cazador de sufijos”
+instruction={phase === ‘suffix’
+? ‘1) Marca TODAS las letras del sufijo y pulsa Confirmar.’
+: ‘2) Elige 3 adjetivos que tengan el MISMO sufijo.’}
+onBack={onBack}>
+
+```
+  <div className="mb-3 text-xs font-bold opacity-70">Palabra {idx + 1} de {EX4_ITEMS.length}</div>
+
+  {/* Palabra base con letras clicables */}
+  <div className="p-5 rounded-2xl mb-4 text-center"
+       style={{ background: PALETTE.cream, border: `2px solid ${PALETTE.ink}15` }}>
+    <div className="display-font text-3xl md:text-5xl flex justify-center flex-wrap">
+      {baseChars.map((ch, i) => {
+        const isSelected = selectedChars.has(i);
+        const inSuffix = i >= suffixStart;
+        const showCorrect = phase !== 'suffix' && inSuffix;
+        const highlight = showCorrect || isSelected;
+        return (
+          <button key={i}
+            type="button"
+            onClick={() => toggleChar(i)}
+            disabled={phase !== 'suffix'}
+            style={{
+              cursor: phase === 'suffix' ? 'pointer' : 'default',
+              color: highlight ? PALETTE.orange : PALETTE.ink,
+              padding: '0 4px',
+              margin: '0 1px',
+              borderTop: 'none',
+              borderLeft: 'none',
+              borderRight: 'none',
+              borderBottom: highlight ? `4px solid ${PALETTE.orange}` : '4px solid transparent',
+              background: isSelected && phase === 'suffix' ? `${PALETTE.orange}18` : 'transparent',
+              borderRadius: 6,
+              fontFamily: 'inherit',
+              fontSize: 'inherit',
+              fontWeight: 'inherit',
+              lineHeight: 1.1,
+              transition: 'all .15s',
+            }}>
+            {ch}
+          </button>
+        );
+      })}
+    </div>
+    {msg && (
+      <div className="mt-3 font-semibold pop" style={{ color: msg.ok ? PALETTE.green : PALETTE.red }}>
+        {msg.text}
+      </div>
+    )}
+    {phase === 'suffix' && (
+      <div className="mt-4 flex items-center justify-center gap-2">
+        <button onClick={handleConfirmSuffix} disabled={selectedChars.size === 0}
+          className="btn-3d px-5 py-2 rounded-xl font-bold"
+          style={{
+            background: selectedChars.size > 0 ? PALETTE.green : `${PALETTE.ink}30`,
+            color: PALETTE.cream,
+          }}>
+          <Check className="w-4 h-4 inline mr-1" /> Confirmar sufijo
+        </button>
+        {selectedChars.size > 0 && (
+          <button onClick={() => { setSelectedChars(new Set()); setMsg(null); }}
+            className="btn-3d px-3 py-2 rounded-xl font-semibold text-sm"
+            style={{ background: PALETTE.bg, border: `2px solid ${PALETTE.ink}20` }}>
+            <RotateCcw className="w-4 h-4 inline" /> Borrar
+          </button>
+        )}
+      </div>
+    )}
+  </div>
+
+  {/* Opciones */}
+  {phase === 'options' && (
+    <>
+      <div className="text-sm font-semibold mb-2 opacity-80">
+        Encuentra los 3 adjetivos con sufijo <span className="px-2 py-0.5 rounded"
+          style={{ background: `${PALETTE.orange}22`, color: PALETTE.orange }}>-{item.suffix}</span>
+      </div>
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+        {item.options.map((opt) => {
+          const pickedEntry = picked.find((p) => p.w === opt);
+          const ok = pickedEntry?.ok;
+          return (
+            <button key={opt} onClick={() => handleOptionClick(opt)}
+              disabled={!!pickedEntry}
+              className={`btn-3d px-3 py-3 rounded-xl font-semibold ${pickedEntry && !ok ? 'shake' : ''}`}
+              style={{
+                background: pickedEntry ? (ok ? `${PALETTE.green}22` : `${PALETTE.red}22`) : PALETTE.cream,
+                color: pickedEntry ? (ok ? PALETTE.green : PALETTE.red) : PALETTE.ink,
+                border: `2px solid ${pickedEntry ? (ok ? PALETTE.green : PALETTE.red) : `${PALETTE.ink}20`}`,
+                opacity: pickedEntry && !ok ? 0.6 : 1,
+              }}>
+              {opt} {pickedEntry && (ok ? <Check className="w-4 h-4 inline" /> : <X className="w-4 h-4 inline" />)}
+            </button>
+          );
+        })}
+      </div>
+    </>
+  )}
+</ExerciseFrame>
+```
+
+);
+}
+
+/* ====================== EJERCICIO 5 – LL o Y ====================== */
+
+function Exercise5({ onBack, onFinish }) {
+const [answers, setAnswers] = useState({});
+const [checked, setChecked] = useState(false);
+
+const pick = (i, letter) => {
+if (checked) return;
+setAnswers({ …answers, [i]: letter });
+};
+
+const allAnswered = Object.keys(answers).length === EX5_WORDS.length;
+const correctCount = EX5_WORDS.filter((w, i) => answers[i] === w.correct).length;
+const earnedStars = correctCount === EX5_WORDS.length ? 3 : correctCount >= 6 ? 2 : correctCount >= 4 ? 1 : 0;
+
+return (
+<ExerciseFrame num={3} title="¿Ll o Y?"
+instruction="Toca LL o Y para completar cada palabra. Después pulsa Comprobar."
+onBack={onBack}>
+
+```
+  <div className="grid md:grid-cols-2 gap-3">
+    {EX5_WORDS.map((w, i) => {
+      const chosen = answers[i];
+      const ok = checked && chosen === w.correct;
+      const bad = checked && chosen && chosen !== w.correct;
+      return (
+        <div key={i} className="card p-3 rounded-2xl flex items-center justify-between gap-3"
+             style={{
+               background: PALETTE.cream,
+               border: `2px solid ${ok ? PALETTE.green : bad ? PALETTE.red : `${PALETTE.ink}15`}`,
+             }}>
+          <div className="display-font text-xl md:text-2xl">
+            {w.before}
+            <span className="mx-1 px-2 py-0.5 rounded"
+                  style={{
+                    background: chosen ? `${PALETTE.teal}22` : `${PALETTE.ink}10`,
+                    color: checked ? (ok ? PALETTE.green : PALETTE.red) : PALETTE.green,
+                    minWidth: 32, display: 'inline-block', textAlign: 'center',
+                  }}>
+              {checked ? w.correct : (chosen || '_')}
+            </span>
+            {w.after}
+          </div>
+          <div className="flex gap-2">
+            {['ll', 'y'].map((letter) => (
+              <button key={letter} onClick={() => pick(i, letter)} disabled={checked}
+                className="btn-3d w-10 h-10 rounded-lg font-bold display-font"
+                style={{
+                  background: chosen === letter ? PALETTE.green : PALETTE.bg,
+                  color: chosen === letter ? PALETTE.cream : PALETTE.ink,
+                  border: `2px solid ${PALETTE.ink}20`,
+                }}>
+                {letter}
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    })}
+  </div>
+
+  <div className="mt-5">
+    {!checked ? (
+      <button onClick={() => setChecked(true)} disabled={!allAnswered}
+        className="btn-3d px-5 py-3 rounded-xl font-bold"
+        style={{ background: allAnswered ? PALETTE.green : `${PALETTE.ink}30`, color: PALETTE.cream }}>
+        <Check className="w-5 h-5 inline mr-1" /> Comprobar
+      </button>
+    ) : (
+      <FinishBar correct={correctCount} total={EX5_WORDS.length} stars={earnedStars}
+                 onRetry={() => { setAnswers({}); setChecked(false); }}
+                 onDone={() => onFinish(earnedStars)} />
+    )}
+  </div>
+</ExerciseFrame>
+```
+
+);
+}
+
+/* ====================== EJERCICIO 6 – LOCALIZAR VERBOS ====================== */
+
+function Exercise6({ onBack, onFinish }) {
+const [clicked, setClicked] = useState(new Set());
+const [checked, setChecked] = useState(false);
+
+const toggle = (i) => {
+if (checked) return;
+const n = new Set(clicked);
+n.has(i) ? n.delete(i) : n.add(i);
+setClicked(n);
+};
+
+const verbs = EX6_TEXT.filter((t) => t.v).length;
+const rightHits = […clicked].filter((i) => EX6_TEXT[i].v).length;
+const wrongHits = […clicked].filter((i) => !EX6_TEXT[i].v).length;
+const score = Math.max(0, rightHits - wrongHits);
+const earnedStars = rightHits === verbs && wrongHits === 0 ? 3
+: rightHits === verbs && wrongHits <= 1 ? 2
+: rightHits >= verbs - 1 ? 1 : 0;
+
+return (
+<ExerciseFrame num={4} title=“Caza-verbos”
+instruction={`Encuentra los ${verbs} verbos del texto. Toca una palabra para marcarla; vuelve a tocarla para desmarcar.`}
+onBack={onBack}>
+
+```
+  <div className="card p-5 rounded-2xl text-lg md:text-xl leading-relaxed"
+       style={{ background: PALETTE.cream, border: `2px solid ${PALETTE.ink}15` }}>
+    {EX6_TEXT.map((t, i) => {
+      const isClicked = clicked.has(i);
+      const isVerb = t.v;
+      let bg = 'transparent', col = PALETTE.ink, border = 'transparent';
+      if (checked) {
+        if (isVerb && isClicked)       { bg = `${PALETTE.green}22`; col = PALETTE.green; border = PALETTE.green; }
+        else if (isVerb && !isClicked) { bg = `${PALETTE.orange}22`; col = PALETTE.orange; border = PALETTE.orange; }
+        else if (!isVerb && isClicked) { bg = `${PALETTE.red}22`; col = PALETTE.red; border = PALETTE.red; }
+      } else if (isClicked) {
+        bg = `${PALETTE.teal}33`; col = PALETTE.green; border = PALETTE.teal;
+      }
+      return (
+        <span key={i} onClick={() => toggle(i)}
+          style={{
+            cursor: checked ? 'default' : 'pointer',
+            background: bg, color: col,
+            padding: '2px 6px', borderRadius: 6, margin: '0 2px',
+            border: `2px solid ${border}`,
+            display: 'inline-block',
+            fontWeight: (isClicked || (checked && isVerb)) ? 700 : 400,
+          }}>
+          {t.w}
+        </span>
+      );
+    })}
+  </div>
+
+  {checked && (
+    <div className="mt-3 text-sm opacity-80 flex flex-wrap gap-4">
+      <span><span style={{ color: PALETTE.green, fontWeight: 700 }}>Verde</span>: acertaste</span>
+      <span><span style={{ color: PALETTE.orange, fontWeight: 700 }}>Naranja</span>: verbo no marcado</span>
+      <span><span style={{ color: PALETTE.red, fontWeight: 700 }}>Rojo</span>: no era verbo</span>
+    </div>
+  )}
+
+  <div className="mt-5">
+    {!checked ? (
+      <button onClick={() => setChecked(true)} disabled={clicked.size === 0}
+        className="btn-3d px-5 py-3 rounded-xl font-bold"
+        style={{ background: clicked.size > 0 ? PALETTE.green : `${PALETTE.ink}30`, color: PALETTE.cream }}>
+        <Check className="w-5 h-5 inline mr-1" /> Comprobar
+      </button>
+    ) : (
+      <FinishBar correct={score} total={verbs} stars={earnedStars}
+                 onRetry={() => { setClicked(new Set()); setChecked(false); }}
+                 onDone={() => onFinish(earnedStars)} />
+    )}
+  </div>
+</ExerciseFrame>
+```
+
+);
+}
+
+/* ====================== EJERCICIO 7 – ANÁLISIS VERBAL ====================== */
+
+function Exercise7({ onBack, onFinish }) {
+const [answers, setAnswers] = useState({}); // { verb: { persona, numero, tiempo } }
+const [checked, setChecked] = useState(false);
+
+const setField = (verb, field, value) => {
+if (checked) return;
+setAnswers({ …answers, [verb]: { …(answers[verb] || {}), [field]: value } });
+};
+
+const totalFields = EX7_VERBS.length * 3;
+const correctCount = EX7_VERBS.reduce((acc, v) => {
+const a = answers[v.verb] || {};
+return acc + (a.persona === v.persona ? 1 : 0) + (a.numero === v.numero ? 1 : 0) + (a.tiempo === v.tiempo ? 1 : 0);
+}, 0);
+
+const allAnswered = EX7_VERBS.every((v) => {
+const a = answers[v.verb] || {};
+return a.persona && a.numero && a.tiempo;
+});
+
+const earnedStars = correctCount === totalFields ? 3 : correctCount >= totalFields - 2 ? 2 : correctCount >= totalFields - 5 ? 1 : 0;
+
+const OPTIONS = {
+persona: [‘1ª’, ‘2ª’, ‘3ª’],
+numero:  [‘singular’, ‘plural’],
+tiempo:  [‘presente’, ‘pasado’, ‘futuro’],
+};
+
+return (
+<ExerciseFrame num={5} title="Detective verbal"
+instruction="Analiza cada verbo. Elige persona, número y tiempo."
+onBack={onBack}>
+
+```
+  <div className="grid gap-3">
+    {EX7_VERBS.map((v) => {
+      const a = answers[v.verb] || {};
+      return (
+        <div key={v.verb} className="card p-4 rounded-2xl"
+             style={{ background: PALETTE.cream, border: `2px solid ${PALETTE.ink}15` }}>
+          <div className="flex items-center gap-3 mb-3">
+            <span className="display-font text-xl md:text-2xl" style={{ color: PALETTE.green }}>
+              {v.verb}
+            </span>
+            {checked && (
+              <span className="text-sm">
+                {a.persona === v.persona && a.numero === v.numero && a.tiempo === v.tiempo
+                  ? <Check className="w-5 h-5" style={{ color: PALETTE.green }} />
+                  : <span style={{ color: PALETTE.red, fontWeight: 700 }}>
+                      → {v.persona} persona, {v.numero}, {v.tiempo}
+                    </span>}
+              </span>
+            )}
+          </div>
+
+          {['persona', 'numero', 'tiempo'].map((field) => (
+            <div key={field} className="mb-2 last:mb-0">
+              <div className="text-xs font-bold opacity-70 uppercase mb-1">{field}</div>
+              <div className="flex flex-wrap gap-2">
+                {OPTIONS[field].map((opt) => {
+                  const sel = a[field] === opt;
+                  const correct = checked && sel && opt === v[field];
+                  const wrong   = checked && sel && opt !== v[field];
+                  return (
+                    <button key={opt} onClick={() => setField(v.verb, field, opt)} disabled={checked}
+                      className="btn-3d px-3 py-1.5 rounded-lg text-sm font-semibold"
+                      style={{
+                        background: sel ? (checked ? (correct ? PALETTE.green : PALETTE.red) : PALETTE.green) : PALETTE.bg,
+                        color: sel ? PALETTE.cream : PALETTE.ink,
+                        border: `2px solid ${wrong ? PALETTE.red : `${PALETTE.ink}20`}`,
+                      }}>
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      );
+    })}
+  </div>
+
+  <div className="mt-5">
+    {!checked ? (
+      <button onClick={() => setChecked(true)} disabled={!allAnswered}
+        className="btn-3d px-5 py-3 rounded-xl font-bold"
+        style={{ background: allAnswered ? PALETTE.green : `${PALETTE.ink}30`, color: PALETTE.cream }}>
+        <Check className="w-5 h-5 inline mr-1" /> Comprobar
+      </button>
+    ) : (
+      <FinishBar correct={correctCount} total={totalFields} stars={earnedStars}
+                 onRetry={() => { setAnswers({}); setChecked(false); }}
+                 onDone={() => onFinish(earnedStars)} />
+    )}
+  </div>
+</ExerciseFrame>
+```
+
+);
+}
+
+/* ====================== BARRA DE RESULTADO ====================== */
+
+function FinishBar({ correct, total, stars, onRetry, onDone }) {
+return (
+<div className=“card p-4 rounded-2xl w-full pop”
+style={{ background: PALETTE.cream, border: `3px solid ${PALETTE.green}` }}>
+<div className="flex flex-wrap items-center justify-between gap-3">
+<div>
+<div className="text-sm font-semibold opacity-70">RESULTADO</div>
+<div className=“display-font text-xl md:text-2xl” style={{ color: PALETTE.green }}>
+{correct} / {total} aciertos
+</div>
+<div className="flex gap-1 mt-1">
+{[1, 2, 3].map((n) => (
+<Star key={n} className="w-6 h-6 pop"
+style={{
+color: stars >= n ? PALETTE.orange : `${PALETTE.ink}20`,
+fill:  stars >= n ? PALETTE.orange : ‘transparent’,
+animationDelay: `${n * 0.15}s`,
+}} />
+))}
+</div>
+</div>
+<div className="flex gap-2">
+<button onClick={onRetry}
+className=“btn-3d px-4 py-2 rounded-xl font-semibold”
+style={{ background: PALETTE.bg, border: `2px solid ${PALETTE.ink}20` }}>
+<RotateCcw className="w-4 h-4 inline mr-1" /> Repetir
+</button>
+<button onClick={onDone}
+className=“btn-3d px-4 py-2 rounded-xl font-semibold”
+style={{ background: PALETTE.green, color: PALETTE.cream }}>
+<Home className="w-4 h-4 inline mr-1" /> Menú
+</button>
+</div>
+</div>
+</div>
+);
+}
+
+/* ============================================================
+RENDER
+============================================================ */
+const root = ReactDOM.createRoot(document.getElementById(‘root’));
+root.render(<App />);
+</script>
+
+</body>
+</html>
