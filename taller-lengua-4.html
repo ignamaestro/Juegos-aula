@@ -404,7 +404,7 @@ function home(){
     <div class="top"><div class="brand"><h1>Taller de Lengua</h1><p>Repaso de 4.º de Primaria. Recorre las casillas y gana estrellas.</p></div>
     <div class="tools"><button class="tbtn" id="fs">Pantalla completa</button><button class="tbtn" id="reset">Borrar estrellas</button></div></div>
     <div class="board">${tiles.slice(0,4).join('')}</div>
-    <div class="board row2" style="margin-top:clamp(10px,1.6vw,26px)">${tiles.slice(4).join('')}</div>
+    <div class="board" style="margin-top:clamp(10px,1.6vw,26px)">${tiles.slice(4).join('')}</div>
     <p class="path-note">Cada casilla tiene teoría con ejemplos y uno o dos juegos. Puedes seguir el camino del 1 al 8 o elegir la casilla que quieras.</p></div>`;
   app.querySelectorAll('.tile').forEach(t=>t.onclick=()=>openUnit(+t.dataset.u,0));
   $('#fs').onclick=()=>{ try{ document.fullscreenElement? document.exitFullscreen() : document.documentElement.requestFullscreen(); }catch(e){} };
