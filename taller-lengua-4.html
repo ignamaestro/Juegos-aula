@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taller de Lengua · Repaso 4.º</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --ink:#1E2A44; --soft:#4A5672; --paper:#EEF3F9; --card:#FFFFFF; --line:#D5DEEA;
+  --sun:#F6C443; --sunInk:#5A4300;
+  --ok:#24804F; --okBg:#DDF3E6; --bad:#C23B2B; --badBg:#FBE3DF;
+  --voc:#B12F64; --vocBg:#FBE6EF;
+  --ort:#6447B5; --ortBg:#ECE6FA;
+  --gra:#1D67A8; --graBg:#E1EEFA;
+  --lec:#A84C0C; --lecBg:#FCEBDD;
+  --fin:#1E2A44; --finBg:#FFF3CC;
+  --area:var(--gra); --areaBg:var(--graBg);
+  --display:'Baloo 2', 'Trebuchet MS', system-ui, sans-serif;
+  --body:'Atkinson Hyperlegible', Verdana, system-ui, sans-serif;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:clamp(17px,1.35vw + 6px,26px);line-height:1.5}
+:root{color-scheme:light}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,.chip:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0}
+.wrap{max-width:1500px;margin:0 auto;padding:clamp(12px,2vw,32px)}
+
+/* ---------- Home ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:clamp(12px,2vw,28px)}
+.brand h1{font-size:clamp(34px,4.2vw,72px);font-weight:800;letter-spacing:-.5px}
+.brand p{margin:2px 0 0;color:var(--soft)}
+.tools{display:flex;gap:10px}
+.tbtn{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 18px;font-size:.8em}
+.tbtn:hover{border-color:var(--ink)}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.6vw,26px);position:relative}
+.tile{position:relative;text-align:left;border:none;background:var(--card);border-radius:22px;padding:clamp(14px,1.6vw,26px);min-height:clamp(150px,15vw,240px);display:flex;flex-direction:column;justify-content:space-between;border-bottom:8px solid var(--c);transition:transform .15s}
+.tile:hover{transform:translateY(-4px)}
+.tile .num{font-family:var(--display);font-weight:800;font-size:clamp(40px,4.5vw,84px);line-height:.9;color:var(--c)}
+.tile .area{font-size:.68em;color:var(--c);font-weight:700}
+.tile h2{font-size:clamp(20px,1.7vw,32px);font-weight:700;margin-top:4px}
+.tile .stars{font-size:.9em;letter-spacing:2px;color:#C7CFDB}
+.tile .stars b{color:#E2A400;font-weight:400}
+.tile.done::after{content:"✓";position:absolute;top:14px;right:16px;width:36px;height:36px;border-radius:50%;background:var(--okBg);color:var(--ok);display:grid;place-items:center;font-weight:700}
+.row2{direction:rtl}.row2>*{direction:ltr}
+.path-note{margin-top:clamp(14px,2vw,26px);color:var(--soft);font-size:.85em}
+
+/* ---------- Unit ---------- */
+.unit{min-height:100vh;display:flex;flex-direction:column}
+.ubar{display:flex;align-items:center;gap:14px;padding:clamp(10px,1.4vw,20px) clamp(12px,2vw,32px);background:var(--area);color:#fff}
+.ubar .home{background:rgba(255,255,255,.16);border:none;border-radius:999px;padding:8px 18px;color:#fff;font-size:.8em}
+.ubar h2{font-size:clamp(22px,2.2vw,40px);font-weight:700;flex:1}
+.dots{display:flex;gap:8px}
+.dots button{width:16px;height:16px;border-radius:50%;border:2px solid #fff;background:transparent;padding:0}
+.dots button.on{background:#fff}
+.dots button.game{border-radius:4px}
+.stage{flex:1;display:flex;align-items:stretch;justify-content:center;padding:clamp(12px,2vw,36px)}
+.card{width:100%;max-width:1400px;background:var(--card);border-radius:28px;padding:clamp(18px,3vw,56px);display:flex;flex-direction:column;gap:clamp(12px,1.4vw,22px)}
+.kind{display:inline-block;align-self:flex-start;background:var(--areaBg);color:var(--area);font-weight:700;border-radius:999px;padding:4px 16px;font-size:.75em}
+.card h3{font-size:clamp(30px,3.4vw,64px);font-weight:800;color:var(--area)}
+.big{font-size:1.15em;max-width:62ch}
+.big b,.card p b{color:var(--area)}
+.tip{background:#FFF7DB;border-left:8px solid var(--sun);border-radius:14px;padding:14px 20px;max-width:70ch}
+.tip strong{color:var(--sunInk)}
+.nav{display:flex;justify-content:space-between;gap:12px;padding:0 clamp(12px,2vw,36px) clamp(14px,2vw,32px)}
+.nbtn{border:none;border-radius:999px;padding:14px 30px;font-family:var(--display);font-weight:700;font-size:1em;background:var(--ink);color:#fff;min-width:150px}
+.nbtn.ghost{background:transparent;color:var(--ink);border:3px solid var(--ink)}
+.nbtn[disabled]{opacity:.3;cursor:default}
+table.t{border-collapse:separate;border-spacing:0;width:100%;max-width:1100px;font-size:.92em}
+.t th,.t td{padding:12px 16px;text-align:left;border-bottom:2px solid var(--line);vertical-align:top}
+.t th{background:var(--areaBg);color:var(--area);font-family:var(--display);font-weight:700}
+.t th:first-child{border-top-left-radius:14px}.t th:last-child{border-top-right-radius:14px}
+.tscroll{overflow-x:auto}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+
+/* reveal cards */
+.peek{border:3px dashed var(--area);background:var(--card);border-radius:18px;padding:16px 20px;text-align:left;display:flex;flex-direction:column;gap:6px}
+.peek .a{display:none;font-weight:700;color:var(--area)}
+.peek .hint{font-size:.7em;color:var(--soft)}
+.peek.open{border-style:solid;background:var(--areaBg)}
+.peek.open .a{display:block}.peek.open .hint{display:none}
+.syl{display:inline-flex;gap:4px;flex-wrap:wrap}
+.syl span{border-radius:10px;padding:2px 10px;background:#F1F3F7}
+.peek.open .syl .ton{background:var(--sun);color:var(--ink);font-weight:700}
+
+/* builder */
+.build{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:1.4em;font-family:var(--display);font-weight:700;min-height:2.2em}
+.w{border-radius:14px;padding:4px 18px;border:3px solid}
+.w.D{border-color:#E2A400;background:#FFF4CC}.w.N{border-color:var(--gra);background:var(--graBg)}.w.C{border-color:var(--ok);background:var(--okBg)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.8em}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:20px;height:20px;border-radius:6px;border:3px solid;display:inline-block}
+.hidden{display:none !important}
+.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
+
+/* ---------- Games ---------- */
+.ghead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.score{font-family:var(--display);font-weight:700;background:var(--areaBg);color:var(--area);border-radius:999px;padding:4px 18px}
+.prompt{font-size:1.15em}
+.chips{display:flex;flex-wrap:wrap;gap:clamp(8px,1vw,16px)}
+.chip{border:3px solid var(--line);background:var(--card);border-radius:16px;padding:clamp(10px,1vw,16px) clamp(16px,1.6vw,28px);font-family:var(--display);font-weight:700;font-size:1.25em;line-height:1.2}
+.chip:hover{border-color:var(--area)}
+.chip.sel{border-color:var(--area);background:var(--areaBg);transform:translateY(-3px)}
+.chip.ok{border-color:var(--ok);background:var(--okBg);color:var(--ok)}
+.chip.bad{border-color:var(--bad);background:var(--badBg);color:var(--bad)}
+.chip.used{opacity:.25;pointer-events:none}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.fb{border-radius:16px;padding:14px 20px;font-weight:700;min-height:1.6em}
+.fb.ok{background:var(--okBg);color:var(--ok)}.fb.bad{background:var(--badBg);color:var(--bad)}
+.fb:empty{background:transparent;padding:0;min-height:0}
+.gnext{align-self:flex-start}
+.buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.bucket{border:3px dashed var(--area);border-radius:20px;background:var(--card);padding:14px;min-height:150px;text-align:left;display:flex;flex-direction:column;gap:8px}
+.bucket h4{margin:0;font-family:var(--display);font-size:1.1em;color:var(--area)}
+.bucket .in{display:flex;flex-wrap:wrap;gap:6px}
+.bucket .in span{background:var(--okBg);color:var(--ok);border-radius:10px;padding:2px 10px;font-weight:700;font-size:.85em}
+.bucket.armed{border-style:solid;background:var(--areaBg)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.opt{border:3px solid var(--line);background:var(--card);border-radius:18px;padding:18px;font-size:1.1em;font-weight:700;text-align:left}
+.opt:hover{border-color:var(--area)}
+.opt.ok{border-color:var(--ok);background:var(--okBg);color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--badBg);color:var(--bad)}
+.bigword{font-family:var(--display);font-weight:800;font-size:clamp(56px,8vw,150px);text-align:center;line-height:1;letter-spacing:1px}
+.timer{height:16px;border-radius:999px;background:#E4E9F1;overflow:hidden}
+.timer i{display:block;height:100%;background:var(--sun);transition:width 1s linear}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two .opt{text-align:center;font-family:var(--display);font-size:1.6em;padding:22px}
+.roles .chip{min-width:3.5em;text-align:center;position:relative;padding-bottom:30px}
+.roles .chip small{position:absolute;left:0;right:0;bottom:4px;font-family:var(--body);font-size:.5em;font-weight:700}
+.roles .chip.D{border-color:#E2A400;background:#FFF4CC}.roles .chip.N{border-color:var(--gra);background:var(--graBg)}.roles .chip.C{border-color:var(--ok);background:var(--okBg)}
+.roles .chip.wrong{box-shadow:0 0 0 4px var(--bad)}
+.wheelbox{display:flex;gap:clamp(16px,3vw,48px);align-items:center;flex-wrap:wrap}
+.wheel{position:relative;width:clamp(240px,28vw,420px);aspect-ratio:1}
+.wheel svg{width:100%;height:100%;transition:transform 2.6s cubic-bezier(.17,.67,.2,1)}
+.wheel::before{content:"";position:absolute;top:-6px;left:50%;transform:translateX(-50%);border:18px solid transparent;border-top:30px solid var(--ink);z-index:2}
+.wside{flex:1;min-width:260px;display:flex;flex-direction:column;gap:14px}
+.sentence{font-size:1.3em;font-weight:700}
+.gap{display:inline-block;min-width:4em;border-bottom:4px solid var(--area)}
+.frag{border:3px solid var(--line);background:var(--card);border-radius:16px;padding:14px 18px;text-align:left;font-size:.95em}
+.frag:hover{border-color:var(--area)}
+.slots{display:flex;flex-direction:column;gap:10px}
+.slot{border-radius:16px;padding:12px 18px;background:var(--okBg);border-left:8px solid var(--ok)}
+.slot b{display:block;color:var(--ok);font-family:var(--display)}
+.result{text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;padding:20px 0}
+.result .st{font-size:clamp(60px,8vw,130px);letter-spacing:8px;color:#C7CFDB}
+.result .st b{color:#E2A400;font-weight:400;display:inline-block}
+.result h3{color:var(--ink)}
+.rbtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+@media (max-width:860px){
+  .board{grid-template-columns:repeat(2,1fr)}
+  .row2{direction:ltr}
+  .two{grid-template-columns:1fr}
+  .dots{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ===== Utilidades ===== */
+const $ = (s, el=document) => el.querySelector(s);
+const h = (html) => { const t=document.createElement('template'); t.innerHTML=html.trim(); return t.content.firstElementChild; };
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const store = {
+  get(){ try{ return JSON.parse(localStorage.getItem('tallerLengua4')||'{}'); }catch(e){ return {}; } },
+  set(v){ try{ localStorage.setItem('tallerLengua4', JSON.stringify(v)); }catch(e){} }
+};
+let progress = store.get();
+const starsFor = (ok,total) => { const r = total? ok/total : 0; return r>=.9?3:r>=.7?2:1; };
+const AREAS = {
+  voc:{name:'Vocabulario', c:'var(--voc)', bg:'var(--vocBg)'},
+  ort:{name:'Ortografía', c:'var(--ort)', bg:'var(--ortBg)'},
+  gra:{name:'Gramática', c:'var(--gra)', bg:'var(--graBg)'},
+  lec:{name:'Lectura', c:'var(--lec)', bg:'var(--lecBg)'},
+  fin:{name:'Repaso', c:'var(--fin)', bg:'var(--finBg)'}
+};
+
+/* ===== Contenidos ===== */
+const UNITS = [
+{ id:'semantico', area:'voc', title:'El campo semántico', slides:[
+ {kind:'Recuerda', title:'¿Qué es un campo semántico?', html:`
+  <p class="big">Un <b>campo semántico</b> es un grupo de palabras de la <b>misma clase</b> (todas sustantivos, todas verbos o todas adjetivos) que comparten una parte de su significado.</p>
+  <div class="tip"><strong>Truco:</strong> hazte dos preguntas. ¿Son todas de la misma clase? ¿Tienen algo en común en su significado? Si las dos respuestas son <b>sí</b>, es un campo semántico.</div>`},
+ {kind:'Fíjate', title:'¿Qué tienen en común?', html:`
+  <p>Toca cada tarjeta para descubrir su campo semántico.</p>
+  <div class="grid2">
+   <button class="peek"><span>perro, gato, hámster, periquito</span><span class="a">Animales de compañía (sustantivos)</span><span class="hint">Toca para descubrir</span></button>
+   <button class="peek"><span>saltar, correr, nadar, trepar</span><span class="a">Movimientos (verbos)</span><span class="hint">Toca para descubrir</span></button>
+   <button class="peek"><span>rojo, azul, verde, amarillo</span><span class="a">Colores (adjetivos)</span><span class="hint">Toca para descubrir</span></button>
+   <button class="peek"><span>guitarra, piano, flauta, tambor</span><span class="a">Instrumentos musicales (sustantivos)</span><span class="hint">Toca para descubrir</span></button>
+  </div>`},
+ {kind:'¡Cuidado!', title:'¿Esto es un campo semántico?', html:`
+  <p class="big">perro · ladrar · peludo</p>
+  <button class="peek"><span>¿Sí o no?</span><span class="a">No. Hablan del mismo tema, pero son de clases distintas: sustantivo, verbo y adjetivo. Eso es otra cosa: un campo léxico (lo verás en la casilla 2).</span><span class="hint">Piénsalo y toca para comprobar</span></button>`},
+ {kind:'Juego', title:'Caza al intruso', game:{type:'pick', intro:'Toca la palabra que no pertenece al campo semántico.', rounds:[
+  {items:['lunes','jueves','sábado','marzo','domingo'], a:3, ex:'Marzo es un mes. Las demás son días de la semana.'},
+  {items:['violín','trompeta','piano','cantar','flauta'], a:3, ex:'Cantar es un verbo. Las demás son instrumentos (sustantivos).'},
+  {items:['delfín','tiburón','arena','pulpo','ballena'], a:2, ex:'La arena no es un animal marino.'},
+  {items:['azul','morado','rápido','rosa','gris'], a:2, ex:'Rápido no es un color.'},
+  {items:['correr','nadar','pelota','saltar','patinar'], a:2, ex:'Pelota es un sustantivo. Las demás son verbos de movimiento.'},
+  {items:['enfermera','hospital','piloto','panadero','jueza'], a:1, ex:'Hospital es un lugar, no una profesión.'},
+  {items:['camisa','falda','calcetín','jersey','armario'], a:4, ex:'El armario es un mueble, no una prenda de ropa.'},
+  {items:['león','selva','tigre','jirafa','cebra'], a:1, ex:'La selva es un lugar, no un animal.'}
+ ]}}
+]},
+{ id:'lexico', area:'voc', title:'El campo léxico', slides:[
+ {kind:'Recuerda', title:'¿Qué es un campo léxico?', html:`
+  <p class="big">Un <b>campo léxico</b> es un grupo de palabras de <b>clases diferentes</b> (sustantivos, verbos, adjetivos…) relacionadas con un <b>mismo tema</b>.</p>
+  <div class="tscroll"><table class="t">
+   <tr><th></th><th>Campo semántico</th><th>Campo léxico</th></tr>
+   <tr><td>Clase de palabras</td><td>La misma</td><td>Diferentes</td></tr>
+   <tr><td>¿Qué las une?</td><td>Un rasgo de significado</td><td>Un mismo tema</td></tr>
+   <tr><td>Ejemplo</td><td>balón, raqueta, red, canasta</td><td>portero, chutar, deportivo, estadio</td></tr>
+  </table></div>`},
+ {kind:'Fíjate', title:'El campo léxico de la playa', html:`
+  <p>Toca cada tarjeta para ver qué clase de palabras contiene.</p>
+  <div class="grid2">
+   <button class="peek"><span>socorrista, arena, toalla, ola</span><span class="a">Sustantivos: personas, lugares y cosas</span><span class="hint">Toca para descubrir</span></button>
+   <button class="peek"><span>nadar, bucear, tomar el sol</span><span class="a">Verbos: acciones</span><span class="hint">Toca para descubrir</span></button>
+   <button class="peek"><span>salada, soleada, caluroso</span><span class="a">Adjetivos: cualidades</span><span class="hint">Toca para descubrir</span></button>
+  </div>
+  <p>¡Todas hablan de la playa, aunque sean de clases distintas!</p>`},
+ {kind:'Juego', title:'Ordena el campo léxico del colegio', game:{type:'sort', intro:'Toca una palabra y después toca la caja donde va.', buckets:['Sustantivos','Verbos','Adjetivos'], items:[
+  ['maestra',0],['recreo',0],['pizarra',0],['conserje',0],['estudiar',1],['escribir',1],['aprender',1],['aplicado',2],['divertido',2],['ordenada',2]
+ ]}},
+ {kind:'Juego', title:'¿Semántico o léxico?', game:{type:'quiz', intro:'Decide qué forma cada grupo de palabras.', rounds:[
+  {q:'manzana, pera, plátano, uva', o:['Campo semántico','Campo léxico'], a:0, ex:'Todas son sustantivos y todas son frutas.'},
+  {q:'nieve, esquiar, frío, trineo', o:['Campo semántico','Campo léxico'], a:1, ex:'Hay sustantivos, un verbo y un adjetivo sobre el invierno.'},
+  {q:'cantar, bailar, saltar, reír', o:['Campo semántico','Campo léxico'], a:0, ex:'Todas son verbos de acciones divertidas.'},
+  {q:'veterinaria, curar, enfermo, jeringuilla', o:['Campo semántico','Campo léxico'], a:1, ex:'Clases diferentes sobre el tema de la veterinaria.'},
+  {q:'alto, bajo, delgado, fuerte', o:['Campo semántico','Campo léxico'], a:0, ex:'Todos son adjetivos que describen el aspecto físico.'},
+  {q:'cocinero, hornear, sabroso, sartén', o:['Campo semántico','Campo léxico'], a:1, ex:'Clases diferentes sobre el tema de la cocina.'}
+ ]}}
+]},
+{ id:'tonica', area:'ort', title:'Agudas, llanas y esdrújulas', slides:[
+ {kind:'Recuerda', title:'La sílaba tónica', html:`
+  <p class="big">La <b>sílaba tónica</b> es la que suena más fuerte. Según dónde esté, la palabra es:</p>
+  <div class="tscroll"><table class="t">
+   <tr><th>Tipo</th><th>Sílaba tónica</th><th>Ejemplos</th></tr>
+   <tr><td><b>Aguda</b></td><td>la última</td><td>ca-<b>fé</b>, re-<b>loj</b>, ja-<b>bón</b></td></tr>
+   <tr><td><b>Llana</b></td><td>la penúltima</td><td><b>me</b>-sa, <b>ár</b>-bol, ven-<b>ta</b>-na</td></tr>
+   <tr><td><b>Esdrújula</b></td><td>la antepenúltima</td><td><b>pá</b>-ja-ro, <b>mú</b>-si-ca, <b>lá</b>-gri-ma</td></tr>
+  </table></div>
+  <p>A veces la sílaba tónica lleva una rayita: el <b>acento gráfico</b> o <b>tilde</b> ( ´ ).</p>`},
+ {kind:'Trucos', title:'¿Cómo la encuentro?', html:`
+  <div class="tip"><strong>Truco 1:</strong> di la palabra como si llamaras a alguien desde lejos. La sílaba que alargas es la tónica: ¡cam-pe-óóóón!</div>
+  <div class="tip"><strong>Truco 2:</strong> separa la palabra en sílabas y cuenta desde el final. 1 = aguda, 2 = llana, 3 = esdrújula.</div>
+  <p>Toca cada palabra para ver su sílaba tónica.</p>
+  <div class="grid2">
+   <button class="peek"><span class="syl"><span>te</span><span class="ton">lé</span><span>fo</span><span>no</span></span><span class="a">3.ª por el final: esdrújula</span><span class="hint">Toca para comprobar</span></button>
+   <button class="peek"><span class="syl"><span>pan</span><span class="ton">te</span><span>ra</span></span><span class="a">2.ª por el final: llana</span><span class="hint">Toca para comprobar</span></button>
+   <button class="peek"><span class="syl"><span>pa</span><span class="ton">red</span></span><span class="a">1.ª por el final: aguda</span><span class="hint">Toca para comprobar</span></button>
+  </div>`},
+ {kind:'Juego', title:'Caza la sílaba tónica', game:{type:'pick', syl:true, intro:'Toca la sílaba que suena más fuerte.', rounds:[
+  {items:['ca','mi','se','ta'], a:2, ex:'ca-mi-SE-ta: la penúltima. Es llana.'},
+  {items:['mur','cié','la','go'], a:1, ex:'mur-CIÉ-la-go: la antepenúltima. Es esdrújula.'},
+  {items:['ra','tón'], a:1, ex:'ra-TÓN: la última. Es aguda.'},
+  {items:['lá','piz'], a:0, ex:'LÁ-piz: la penúltima. Es llana.'},
+  {items:['co','co','dri','lo'], a:2, ex:'co-co-DRI-lo: la penúltima. Es llana.'},
+  {items:['re','loj'], a:1, ex:'re-LOJ: la última. Es aguda.'},
+  {items:['mú','si','ca'], a:0, ex:'MÚ-si-ca: la antepenúltima. Es esdrújula.'},
+  {items:['or','de','na','dor'], a:3, ex:'or-de-na-DOR: la última. Es aguda.'},
+  {items:['brú','ju','la'], a:0, ex:'BRÚ-ju-la: la antepenúltima. Es esdrújula.'},
+  {items:['ár','bol'], a:0, ex:'ÁR-bol: la penúltima. Es llana.'}
+ ]}},
+ {kind:'Juego', title:'Clasifica las palabras', game:{type:'sort', intro:'Toca una palabra y después toca su caja.', buckets:['Agudas','Llanas','Esdrújulas'], items:[
+  ['sofá',0],['jardín',0],['comer',0],['mesa',1],['fácil',1],['libro',1],['pirámide',2],['sábado',2],['águila',2]
+ ]}}
+]},
+{ id:'agudas', area:'ort', title:'La tilde en las agudas', slides:[
+ {kind:'Recuerda', title:'¿Cuándo llevan tilde las agudas?', html:`
+  <p class="big">Las palabras agudas <b>llevan tilde</b> cuando terminan en <b>vocal</b>, en <b>n</b> o en <b>s</b>. La tilde va sobre la vocal de la última sílaba.</p>
+  <div class="tip"><strong>Para recordarlo:</strong> «Vocal, N o S, la aguda con tilde es».</div>`},
+ {kind:'Fíjate', title:'¿Lleva tilde o no?', html:`
+  <p>Todas son agudas. Toca cada una para ver por qué lleva o no lleva tilde.</p>
+  <div class="grid2">
+   <button class="peek"><span class="bigw"><b>sofá</b></span><span class="a">Termina en vocal → con tilde</span><span class="hint">Toca para comprobar</span></button>
+   <button class="peek"><span><b>también</b></span><span class="a">Termina en n → con tilde</span><span class="hint">Toca para comprobar</span></button>
+   <button class="peek"><span><b>además</b></span><span class="a">Termina en s → con tilde</span><span class="hint">Toca para comprobar</span></button>
+   <button class="peek"><span><b>feliz</b></span><span class="a">Termina en z → sin tilde</span><span class="hint">Toca para comprobar</span></button>
+   <button class="peek"><span><b>reloj</b></span><span class="a">Termina en j → sin tilde</span><span class="hint">Toca para comprobar</span></button>
+   <button class="peek"><span><b>papel</b></span><span class="a">Termina en l → sin tilde</span><span class="hint">Toca para comprobar</span></button>
+  </div>`},
+ {kind:'Juego', title:'Contrarreloj: ¿tilde sí o no?', game:{type:'tilde', time:90, intro:'Todas son agudas. Decide rápido: ¿llevan tilde?', words:[
+  ['sillon','sillón'],['papel',null],['cafe','café'],['feliz',null],['jardin','jardín'],['pared',null],['compas','compás'],['reloj',null],['anis','anís'],['ciudad',null],['colibri','colibrí'],['caracol',null],['despues','después'],['nariz',null],['autobus','autobús'],['jugar',null],['capitan','capitán'],['verdad',null],['menu','menú'],['salud',null]
+ ]}}
+]},
+{ id:'sintagma', area:'gra', title:'El sintagma nominal', slides:[
+ {kind:'Recuerda', title:'¿Qué es un sintagma nominal?', html:`
+  <p class="big">Es un grupo de palabras cuya palabra más importante es un <b>sustantivo</b>. Puede tener una palabra (<i>Lucía</i>) o varias (<i>la mochila nueva de Lucía</i>).</p>
+  <div class="tscroll"><table class="t">
+   <tr><th>Parte</th><th>¿Qué palabra es?</th><th>¿Qué hace?</th></tr>
+   <tr><td><b>Determinante</b></td><td>artículo, numeral, posesivo, demostrativo…</td><td>Va delante del sustantivo y lo concreta</td></tr>
+   <tr><td><b>Núcleo</b></td><td>sustantivo</td><td>Es la palabra más importante</td></tr>
+   <tr><td><b>Complemento</b></td><td>adjetivo</td><td>Acompaña al sustantivo y dice cómo es</td></tr>
+  </table></div>`},
+ {kind:'Fíjate', title:'Construimos un sintagma', html:`
+  <div class="legend"><span><i style="border-color:#E2A400;background:#FFF4CC"></i>Determinante</span><span><i style="border-color:var(--gra);background:var(--graBg)"></i>Núcleo</span><span><i style="border-color:var(--ok);background:var(--okBg)"></i>Complemento</span></div>
+  <div class="build" data-steps="3"><span class="w N">ballena</span><span class="w D hidden" data-step="1" style="order:-1">esa</span><span class="w C hidden" data-step="2">gigante</span></div>
+  <p class="stepcap">Empezamos por el núcleo: un sustantivo.</p>
+  <button class="nbtn ghost stepbtn" style="align-self:flex-start">Añadir una palabra</button>`},
+ {kind:'¡Ojo!', title:'Busca siempre el sustantivo', html:`
+  <p class="big">El núcleo no siempre está en el medio. Para encontrarlo, busca el <b>sustantivo</b>.</p>
+  <div class="grid2">
+   <button class="peek"><span>dos perros</span><span class="a">Núcleo: perros (al final)</span><span class="hint">¿Dónde está el núcleo?</span></button>
+   <button class="peek"><span>Pedro</span><span class="a">Núcleo: Pedro (¡solo hay núcleo!)</span><span class="hint">¿Dónde está el núcleo?</span></button>
+   <button class="peek"><span>una enorme montaña nevada</span><span class="a">Núcleo: montaña (tiene un adjetivo a cada lado)</span><span class="hint">¿Dónde está el núcleo?</span></button>
+  </div>
+  <div class="tip"><strong>Determinantes que ya conoces:</strong> artículos (el, una…), numerales (dos, tercer…), posesivos (mi, vuestra…) y demostrativos (este, aquel…).</div>`},
+ {kind:'Juego', title:'Colorea el sintagma', game:{type:'roles', intro:'Toca cada palabra hasta que tenga su papel: D (determinante), N (núcleo) o C (complemento). Después, comprueba.', rounds:[
+  [['mis','D'],['zapatillas','N'],['nuevas','C']],
+  [['aquel','D'],['castillo','N'],['antiguo','C']],
+  [['tres','D'],['gatitos','N'],['dormilones','C']],
+  [['una','D'],['enorme','C'],['montaña','N']],
+  [['Carmen','N']],
+  [['nuestra','D'],['profesora','N'],['divertida','C']],
+  [['el','D'],['dragón','N'],['verde','C']]
+ ]}}
+]},
+{ id:'pronombres', area:'gra', title:'Los pronombres personales', slides:[
+ {kind:'Recuerda', title:'¿Qué son los pronombres personales?', html:`
+  <p class="big">Son palabras que nombran a personas, animales o cosas <b>sin usar el sustantivo</b>. Nos ayudan a no repetir.</p>
+  <p class="big"><i>Marta tiene un perro. <s>Marta</s> → <b>Ella</b> lo pasea cada tarde.</i></p>`},
+ {kind:'Recuerda', title:'La tabla de los pronombres', html:`
+  <div class="tscroll"><table class="t">
+   <tr><th></th><th>1.ª persona<br><small>quien habla</small></th><th>2.ª persona<br><small>quien escucha</small></th><th>3.ª persona<br><small>de quien se habla</small></th></tr>
+   <tr><td><b>Singular</b></td><td>yo</td><td>tú, usted</td><td>él, ella</td></tr>
+   <tr><td><b>Plural</b></td><td>nosotros, nosotras</td><td>vosotros, vosotras, ustedes</td><td>ellos, ellas</td></tr>
+  </table></div>
+  <div class="tip"><strong>Usted y ustedes</strong> se usan para hablar con respeto a quien escucha (2.ª persona), pero el verbo va como en 3.ª: <i>Usted tiene razón.</i></div>
+  <div class="tip"><strong>Él</strong> (pronombre) lleva tilde; <strong>el</strong> (artículo) no: <i>Él lleva el balón.</i></div>`},
+ {kind:'Juego', title:'La ruleta de los pronombres', game:{type:'wheel'}}
+]},
+{ id:'informativo', area:'lec', title:'El texto informativo', slides:[
+ {kind:'Recuerda', title:'¿Qué es un texto informativo?', html:`
+  <p class="big">Nos da <b>datos reales</b> sobre un tema para que aprendamos algo nuevo. No cuenta una historia inventada.</p>
+  <div class="tscroll"><table class="t">
+   <tr><th>Parte</th><th>¿Qué contiene?</th></tr>
+   <tr><td><b>Título</b></td><td>Anuncia el tema.</td></tr>
+   <tr><td><b>Introducción</b></td><td>Presenta el tema y despierta el interés.</td></tr>
+   <tr><td><b>Desarrollo</b></td><td>Explica los datos, normalmente un párrafo para cada idea.</td></tr>
+   <tr><td><b>Conclusión</b></td><td>Cierra el texto con una idea final.</td></tr>
+  </table></div>`},
+ {kind:'Fíjate', title:'Las fuentes de información', html:`
+  <p class="big">Cuando buscamos información, tenemos que asegurarnos de que la <b>fuente</b> es fiable.</p>
+  <div class="grid2">
+   <button class="peek"><span>Una enciclopedia o un libro de consulta</span><span class="a">Fiable</span><span class="hint">¿Fiable o no?</span></button>
+   <button class="peek"><span>La web de un museo o de un organismo oficial</span><span class="a">Fiable</span><span class="hint">¿Fiable o no?</span></button>
+   <button class="peek"><span>Un comentario sin firma en una red social</span><span class="a">Poco fiable: compruébalo en otra fuente</span><span class="hint">¿Fiable o no?</span></button>
+  </div>
+  <div class="tip"><strong>Consejo:</strong> compara siempre al menos dos fuentes antes de creerte un dato.</div>`},
+ {kind:'Juego', title:'Ordena el texto', game:{type:'order', intro:'Toca los fragmentos en el orden correcto, del título a la conclusión.', parts:[
+  ['Título','El pingüino emperador'],
+  ['Introducción','Existen muchas especies de pingüinos, pero hay una que destaca por su tamaño y por su resistencia al frío: el pingüino emperador.'],
+  ['Desarrollo','Es el pingüino más grande del mundo: puede medir más de un metro de altura. Vive en la Antártida, uno de los lugares más fríos del planeta.'],
+  ['Desarrollo','En invierno, el macho cuida el huevo sobre sus patas durante unos dos meses, casi sin comer. Para protegerse del viento, los pingüinos se juntan en grandes grupos.'],
+  ['Conclusión','Gracias a estas costumbres, el pingüino emperador consigue sobrevivir en uno de los lugares más duros de la Tierra.']
+ ]}}
+]},
+{ id:'reto', area:'fin', title:'El gran reto final', slides:[
+ {kind:'Antes de empezar', title:'¡Último desafío!', html:`
+  <p class="big">Diez preguntas que mezclan todo lo que has repasado: vocabulario, ortografía, gramática y lectura.</p>
+  <div class="tip"><strong>Consejo:</strong> si dudas, piensa en los trucos de cada casilla. ¡Puedes volver atrás a repasar cuando quieras!</div>`},
+ {kind:'Juego', title:'El gran reto', game:{type:'quiz', intro:'Elige la respuesta correcta.', rounds:[
+  {q:'¿Qué grupo forma un campo semántico?', o:['mar, nadar, salado','tulipán, rosa, margarita','libro, leer, divertido'], a:1, ex:'Todos son sustantivos y nombres de flores.'},
+  {q:'¿Qué grupo forma un campo léxico del fútbol?', o:['portero, chutar, deportivo','balón, red, botas','correr, saltar, nadar'], a:0, ex:'Tiene un sustantivo, un verbo y un adjetivo sobre el fútbol.'},
+  {q:'¿Qué tipo de palabra es «lámpara»?', o:['Aguda','Llana','Esdrújula'], a:2, ex:'LÁM-pa-ra: la sílaba tónica es la antepenúltima.'},
+  {q:'¿Qué tipo de palabra es «lápiz»?', o:['Aguda','Llana','Esdrújula'], a:1, ex:'LÁ-piz: la sílaba tónica es la penúltima.'},
+  {q:'¿Qué palabra aguda está bien escrita?', o:['relój','cancion','camión'], a:2, ex:'Camión termina en n: lleva tilde. Reloj no la lleva y canción sí.'},
+  {q:'En «unas botas negras», ¿cuál es el núcleo?', o:['unas','botas','negras'], a:1, ex:'El núcleo es el sustantivo: botas.'},
+  {q:'En «aquel cohete plateado», ¿qué es «aquel»?', o:['Determinante','Núcleo','Complemento'], a:0, ex:'Aquel es un demostrativo y funciona como determinante.'},
+  {q:'¿Qué pronombre es de 1.ª persona del plural?', o:['vosotras','nosotras','ellas'], a:1, ex:'Nosotras nombra a las personas que hablan.'},
+  {q:'«Mis primos y yo vamos al cine». ¿Por qué pronombre cambias «Mis primos y yo»?', o:['Ellos','Vosotros','Nosotros'], a:2, ex:'Si tú estás incluido, es 1.ª persona del plural: nosotros.'},
+  {q:'¿Qué parte de un texto informativo presenta el tema?', o:['La introducción','El desarrollo','La conclusión'], a:0, ex:'La introducción presenta el tema y despierta el interés.'}
+ ]}}
+]}
+];
+
+/* ===== Navegación ===== */
+const app = $('#app');
+let cur = {u:0, s:0};
+
+function setArea(a){ document.documentElement.style.setProperty('--area', AREAS[a].c); document.documentElement.style.setProperty('--areaBg', AREAS[a].bg); }
+
+function home(){
+  document.onkeydown = null;
+  const tiles = UNITS.map((u,i)=>{
+    const st = progress[u.id]||0; const A = AREAS[u.area];
+    return `<button class="tile ${st?'done':''}" style="--c:${A.c}" data-u="${i}">
+      <div><div class="num">${i+1}</div><div class="area">${A.name}</div><h2>${u.title}</h2></div>
+      <div class="stars" aria-label="${st} estrellas de 3">${'<b>★</b>'.repeat(st)}${'★'.repeat(3-st)}</div></button>`;
+  });
+  app.innerHTML = `<div class="wrap">
+    <div class="top"><div class="brand"><h1>Taller de Lengua</h1><p>Repaso de 4.º de Primaria. Recorre las casillas y gana estrellas.</p></div>
+    <div class="tools"><button class="tbtn" id="fs">Pantalla completa</button><button class="tbtn" id="reset">Borrar estrellas</button></div></div>
+    <div class="board">${tiles.slice(0,4).join('')}</div>
+    <div class="board row2" style="margin-top:clamp(10px,1.6vw,26px)">${tiles.slice(4).join('')}</div>
+    <p class="path-note">Cada casilla tiene teoría con ejemplos y uno o dos juegos. Puedes seguir el camino del 1 al 8 o elegir la casilla que quieras.</p></div>`;
+  app.querySelectorAll('.tile').forEach(t=>t.onclick=()=>openUnit(+t.dataset.u,0));
+  $('#fs').onclick=()=>{ try{ document.fullscreenElement? document.exitFullscreen() : document.documentElement.requestFullscreen(); }catch(e){} };
+  $('#reset').onclick=()=>{ if(confirm('¿Borrar todas las estrellas conseguidas?')){ progress={}; store.set(progress); home(); } };
+  window.scrollTo(0,0);
+}
+
+function openUnit(u,s){
+  cur={u,s}; const U=UNITS[u]; setArea(U.area);
+  const sl=U.slides[s];
+  const dots=U.slides.map((x,i)=>`<button class="${i===s?'on':''} ${x.game?'game':''}" data-s="${i}" aria-label="Pantalla ${i+1}"></button>`).join('');
+  app.innerHTML=`<div class="unit">
+    <div class="ubar"><button class="home">Casillas</button><h2>${u+1}. ${U.title}</h2><div class="dots">${dots}</div></div>
+    <div class="stage"><div class="card" id="card"><span class="kind">${sl.kind}</span><h3>${sl.title}</h3><div id="body" style="display:flex;flex-direction:column;gap:inherit"></div></div></div>
+    <div class="nav"><button class="nbtn ghost" id="prev" ${u===0&&s===0?'disabled':''}>Anterior</button><button class="nbtn" id="next">${s===U.slides.length-1?(u===UNITS.length-1?'Terminar':'Siguiente casilla'):'Siguiente'}</button></div></div>`;
+  const body=$('#body');
+  if(sl.game){ runGame(body, sl.game, U); } else { body.innerHTML=sl.html; wireTheory(body); }
+  $('.home').onclick=home;
+  app.querySelectorAll('.dots button').forEach(b=>b.onclick=()=>openUnit(u,+b.dataset.s));
+  $('#prev').onclick=back; $('#next').onclick=fwd;
+  document.onkeydown=e=>{ if(e.target.closest('input,textarea'))return; if(e.key==='ArrowRight')fwd(); if(e.key==='ArrowLeft')back(); if(e.key==='Escape')home(); };
+  window.scrollTo(0,0);
+}
+function fwd(){ const U=UNITS[cur.u]; if(cur.s<U.slides.length-1) openUnit(cur.u,cur.s+1); else if(cur.u<UNITS.length-1) openUnit(cur.u+1,0); else home(); }
+function back(){ if(cur.s>0) openUnit(cur.u,cur.s-1); else if(cur.u>0) openUnit(cur.u-1,UNITS[cur.u-1].slides.length-1); }
+
+function wireTheory(el){
+  el.querySelectorAll('.peek').forEach(p=>p.onclick=()=>p.classList.toggle('open'));
+  const b=el.querySelector('.build');
+  if(b){
+    const caps=['Empezamos por el núcleo: un sustantivo.','Añadimos un determinante delante: esa.','Añadimos un complemento: un adjetivo que dice cómo es.'];
+    let n=0; const btn=el.querySelector('.stepbtn'), cap=el.querySelector('.stepcap');
+    btn.onclick=()=>{ n++; const w=b.querySelector(`[data-step="${n}"]`); if(w){w.classList.remove('hidden');w.classList.add('pop');} cap.textContent=caps[n]||caps[2];
+      if(n>=2){ btn.textContent='Volver a empezar'; btn.onclick=()=>{ wireReset(); }; } };
+    function wireReset(){ b.querySelectorAll('[data-step]').forEach(w=>w.classList.add('hidden')); n=0; cap.textContent=caps[0]; btn.textContent='Añadir una palabra'; wireTheory(el); }
+  }
+}
+
+/* ===== Juegos ===== */
+function runGame(el,g,U){
+  const finish=(ok,total)=>showResult(el,ok,total,U,g);
+  ({pick:gPick, sort:gSort, quiz:gQuiz, tilde:gTilde, roles:gRoles, wheel:gWheel, order:gOrder})[g.type](el,g,finish);
+}
+function showResult(el,ok,total,U,g){
+  const st=starsFor(ok,total); const prev=progress[U.id]||0;
+  if(st>prev){ progress[U.id]=st; store.set(progress); }
+  const msg = st===3?'¡Fantástico! Lo dominas.': st===2?'¡Muy bien! Ya casi lo tienes.':'Buen intento. Repasa la teoría y vuelve a jugar.';
+  el.innerHTML=`<div class="result"><div class="st">${[0,1,2].map(i=>i<st?`<b class="pop" style="animation-delay:${i*.18}s">★</b>`:'★').join('')}</div>
+    <h3>${msg}</h3><p>Has acertado <b>${ok}</b> de <b>${total}</b> a la primera.</p>
+    <div class="rbtns"><button class="nbtn ghost" id="again">Jugar otra vez</button></div></div>`;
+  $('#again').onclick=()=>{ el.innerHTML=''; runGame(el,g,U); };
+}
+const head=(intro,i,n,ok)=>`<div class="ghead"><p class="prompt">${intro}</p><span class="score">${Math.min(i+1,n)} / ${n} · ✓ ${ok}</span></div>`;
+
+function gPick(el,g,done){
+  const R=shuffle(g.rounds); let i=0, ok=0;
+  const draw=()=>{
+    if(i>=R.length) return done(ok,R.length);
+    const r=R[i]; let tried=false, solved=false;
+    el.innerHTML=head(g.intro,i,R.length,ok)+`<div class="chips" ${g.syl?'style="gap:6px"':''}>${r.items.map((w,k)=>`<button class="chip" data-k="${k}">${w}</button>`).join(g.syl?'<span style="align-self:center;font-size:1.4em">-</span>':'')}</div><div class="fb"></div><button class="nbtn gnext hidden">Siguiente</button>`;
+    const fb=$('.fb',el), nx=$('.gnext',el);
+    el.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+      if(solved) return; const k=+c.dataset.k;
+      if(k===r.a){ solved=true; c.classList.add('ok'); if(!tried) ok++; fb.className='fb ok'; fb.textContent='¡Correcto! '+r.ex; nx.classList.remove('hidden'); nx.focus(); }
+      else { tried=true; c.classList.add('bad','shake'); setTimeout(()=>c.classList.remove('shake'),400); fb.className='fb bad'; fb.textContent='Esa no es. Inténtalo otra vez.'; }
+    });
+    nx.onclick=()=>{ i++; draw(); };
+  }; draw();
+}
+
+function gSort(el,g,done){
+  const items=shuffle(g.items.map(([w,b],k)=>({w,b,k}))); let sel=null, ok=0, placed=0; const tried=new Set();
+  el.innerHTML=`<div class="ghead"><p class="prompt">${g.intro}</p><span class="score" id="sc">0 / ${items.length}</span></div>
+   <div class="chips">${items.map(it=>`<button class="chip" data-k="${it.k}">${it.w}</button>`).join('')}</div>
+   <div class="buckets">${g.buckets.map((b,i)=>`<button class="bucket" data-b="${i}"><h4>${b}</h4><div class="in"></div></button>`).join('')}</div><div class="fb"></div>`;
+  const fb=$('.fb',el);
+  const arm=on=>el.querySelectorAll('.bucket').forEach(b=>b.classList.toggle('armed',on));
+  el.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ el.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel')); sel=items.find(x=>x.k===+c.dataset.k); c.classList.add('sel'); arm(true); fb.className='fb'; fb.textContent=''; });
+  el.querySelectorAll('.bucket').forEach(bk=>bk.onclick=()=>{
+    if(!sel){ fb.className='fb bad'; fb.textContent='Primero toca una palabra.'; return; }
+    const b=+bk.dataset.b, chip=el.querySelector(`.chip[data-k="${sel.k}"]`);
+    if(b===sel.b){ if(!tried.has(sel.k)) ok++; placed++; chip.classList.remove('sel'); chip.classList.add('used'); bk.querySelector('.in').insertAdjacentHTML('beforeend',`<span class="pop">${sel.w}</span>`); sel=null; arm(false); fb.className='fb ok'; fb.textContent='¡Bien colocada!'; $('#sc',el).textContent=`${placed} / ${items.length}`; if(placed===items.length) setTimeout(()=>done(ok,items.length),700); }
+    else { tried.add(sel.k); bk.classList.add('shake'); setTimeout(()=>bk.classList.remove('shake'),400); fb.className='fb bad'; fb.textContent=`«${sel.w}» no va ahí. Piensa otra vez.`; }
+  });
+}
+
+function gQuiz(el,g,done){
+  const R=shuffle(g.rounds); let i=0, ok=0;
+  const draw=()=>{
+    if(i>=R.length) return done(ok,R.length);
+    const r=R[i]; let tried=false, solved=false;
+    el.innerHTML=head(g.intro,i,R.length,ok)+`<p class="sentence">${r.q}</p><div class="opts">${r.o.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join('')}</div><div class="fb"></div><button class="nbtn gnext hidden">Siguiente</button>`;
+    const fb=$('.fb',el), nx=$('.gnext',el);
+    el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      if(solved) return; const k=+b.dataset.k;
+      if(k===r.a){ solved=true; b.classList.add('ok'); if(!tried) ok++; fb.className='fb ok'; fb.textContent='¡Correcto! '+r.ex; nx.classList.remove('hidden'); nx.focus(); }
+      else { tried=true; b.classList.add('bad','shake'); setTimeout(()=>b.classList.remove('shake'),400); fb.className='fb bad'; fb.textContent='No es esa. Prueba otra vez.'; }
+    });
+    nx.onclick=()=>{ i++; draw(); };
+  }; draw();
+}
+
+function gTilde(el,g,done){
+  el.innerHTML=`<p class="prompt">${g.intro}</p><p>Tienes ${g.time} segundos. Recuerda: vocal, n o s.</p><button class="nbtn" id="go" style="align-self:flex-start">Empezar</button>`;
+  $('#go',el).onclick=start; let timerId;
+  function start(){
+    const W=shuffle(g.words); let i=0, ok=0, left=g.time, busy=false;
+    el.innerHTML=`<div class="ghead"><span class="score" id="sc">✓ 0</span><span class="score" id="tm">${left} s</span></div><div class="timer"><i style="width:100%"></i></div>
+      <div class="bigword" id="wd"></div><div class="two"><button class="opt" data-v="1">Con tilde</button><button class="opt" data-v="0">Sin tilde</button></div><div class="fb"></div>`;
+    const wd=$('#wd',el), fb=$('.fb',el), bar=$('.timer i',el);
+    const show=()=>{ if(ended) return; if(i>=W.length){ end(); return; } wd.textContent=W[i][0]; busy=false; el.querySelectorAll('.opt').forEach(b=>b.className='opt'); };
+    let ended=false; const end=()=>{ if(ended) return; ended=true; clearInterval(timerId); done(ok, Math.max(i,1)); };
+    el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      if(busy||ended) return; busy=true; const [raw,acc]=W[i]; const yes=b.dataset.v==='1'; const right=yes===!!acc;
+      if(right){ ok++; b.classList.add('ok'); fb.className='fb ok'; fb.textContent=acc?`¡Sí! Se escribe ${acc}.`:`¡Sí! ${raw} no lleva tilde.`; }
+      else { b.classList.add('bad'); fb.className='fb bad'; fb.textContent=acc?`Se escribe ${acc}: termina en ${raw.slice(-1)}.`:`${raw} no lleva tilde: termina en ${raw.slice(-1)}.`; }
+      if(acc) wd.textContent=acc;
+      $('#sc',el).textContent='✓ '+ok; i++; setTimeout(show, right?650:1500);
+    });
+    timerId=setInterval(()=>{ left--; $('#tm',el) && ($('#tm',el).textContent=left+' s'); bar.style.width=(left/g.time*100)+'%'; if(left<=0) end(); },1000);
+    show();
+    const obs=new MutationObserver(()=>{ if(!document.body.contains(wd)){ clearInterval(timerId); obs.disconnect(); } }); obs.observe(app,{childList:true,subtree:true});
+  }
+}
+
+function gRoles(el,g,done){
+  const R=shuffle(g.rounds); let i=0, ok=0; const cyc=['','D','N','C'], names={D:'determinante',N:'núcleo',C:'complemento','':'?'};
+  const draw=()=>{
+    if(i>=R.length) return done(ok,R.length);
+    const r=R[i]; let tried=false; const st=r.map(()=>0);
+    el.innerHTML=head(g.intro,i,R.length,ok)+`<div class="legend"><span><i style="border-color:#E2A400;background:#FFF4CC"></i>D: determinante</span><span><i style="border-color:var(--gra);background:var(--graBg)"></i>N: núcleo</span><span><i style="border-color:var(--ok);background:var(--okBg)"></i>C: complemento</span></div>
+      <div class="chips roles">${r.map(([w],k)=>`<button class="chip" data-k="${k}">${w}<small>?</small></button>`).join('')}</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="nbtn" id="chk">Comprobar</button><button class="nbtn hidden" id="nx">Siguiente</button></div><div class="fb"></div>`;
+    const fb=$('.fb',el);
+    el.querySelectorAll('.roles .chip').forEach(c=>c.onclick=()=>{ const k=+c.dataset.k; st[k]=(st[k]+1)%4; const v=cyc[st[k]]; c.className='chip '+v; c.querySelector('small').textContent=names[v]; });
+    $('#chk',el).onclick=()=>{
+      let all=true; el.querySelectorAll('.roles .chip').forEach((c,k)=>{ const good=cyc[st[k]]===r[k][1]; c.classList.toggle('wrong',!good); if(!good) all=false; });
+      if(all){ if(!tried) ok++; fb.className='fb ok'; fb.textContent='¡Perfecto! El núcleo es «'+r.find(x=>x[1]==='N')[0]+'».'; $('#chk',el).classList.add('hidden'); $('#nx',el).classList.remove('hidden'); $('#nx',el).focus(); }
+      else { tried=true; fb.className='fb bad'; fb.textContent='Revisa las palabras marcadas en rojo. Pista: busca primero el sustantivo.'; }
+    };
+    $('#nx',el).onclick=()=>{ i++; draw(); };
+  }; draw();
+}
+
+function gWheel(el,g,done){
+  const CELLS=[
+    {lab:'1.ª singular', all:['yo'], ok:['yo'], s:'___ tengo un hámster que se llama Bolita.'},
+    {lab:'2.ª singular', all:['tú','usted'], ok:['tú'], s:'¿___ has terminado ya los deberes?'},
+    {lab:'3.ª singular', all:['él','ella'], ok:['él','ella'], s:'___ juega al ajedrez todos los martes.'},
+    {lab:'1.ª plural', all:['nosotros','nosotras'], ok:['nosotros','nosotras'], s:'___ vamos de excursión mañana.'},
+    {lab:'2.ª plural', all:['vosotros','vosotras','ustedes'], ok:['vosotros','vosotras'], s:'___ habéis ganado el partido.'},
+    {lab:'3.ª plural', all:['ellos','ellas'], ok:['ellos','ellas'], s:'___ viven cerca del río.'}
+  ];
+  const cols=['#1D67A8','#F6C443','#B12F64','#24804F','#6447B5','#A84C0C'];
+  const txt=['#fff','#1E2A44','#fff','#fff','#fff','#fff'];
+  let seg=''; const cx=200,cy=200,rad=190;
+  CELLS.forEach((c,k)=>{ const a0=(k*60-90)*Math.PI/180, a1=((k+1)*60-90)*Math.PI/180, am=((k+.5)*60-90)*Math.PI/180;
+    seg+=`<path d="M${cx},${cy} L${cx+rad*Math.cos(a0)},${cy+rad*Math.sin(a0)} A${rad},${rad} 0 0 1 ${cx+rad*Math.cos(a1)},${cy+rad*Math.sin(a1)} Z" fill="${cols[k]}" stroke="#fff" stroke-width="4"/>`;
+    const tx=cx+rad*.62*Math.cos(am), ty=cy+rad*.62*Math.sin(am), [l1,l2]=c.lab.split(' ');
+    seg+=`<text x="${tx}" y="${ty}" fill="${txt[k]}" font-family="Baloo 2, sans-serif" font-weight="800" font-size="26" text-anchor="middle" transform="rotate(${(k+.5)*60} ${tx} ${ty})"><tspan x="${tx}" dy="-4">${l1}</tspan><tspan x="${tx}" dy="26" font-size="20">${l2}</tspan></text>`; });
+  const order=shuffle([0,1,2,3,4,5]); let i=0, ok=0, rot=0;
+  el.innerHTML=`<div class="ghead"><p class="prompt">Gira la ruleta y elige el pronombre que completa la oración.</p><span class="score" id="sc">1 / 6 · ✓ 0</span></div>
+    <div class="wheelbox"><div class="wheel"><svg viewBox="0 0 400 400" aria-label="Ruleta de personas gramaticales">${seg}<circle cx="200" cy="200" r="26" fill="#1E2A44"/></svg></div>
+    <div class="wside"><button class="nbtn" id="spin" style="align-self:flex-start">Girar la ruleta</button><div id="q"></div></div></div>`;
+  const svg=$('svg',el), q=$('#q',el), sp=$('#spin',el);
+  sp.onclick=()=>{
+    sp.disabled=true; q.innerHTML=''; const k=order[i];
+    const target=(360-(k*60+30))%360; const curMod=((rot%360)+360)%360; rot+= 360*4 + ((target-curMod+360)%360);
+    svg.style.transform=`rotate(${rot}deg)`;
+    const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    setTimeout(()=>ask(k), reduce?50:2700);
+  };
+  function ask(k){
+    const c=CELLS[k]; const right=c.ok[Math.floor(Math.random()*c.ok.length)];
+    const pool=CELLS.filter((_,j)=>j!==k).flatMap(x=>x.all); const opts=shuffle([right,...shuffle(pool).slice(0,3)]);
+    let tried=false, solved=false;
+    q.innerHTML=`<p><b>${c.lab}</b></p><p class="sentence">${c.s.replace('___','<span class="gap"></span>')}</p><div class="chips">${opts.map(o=>`<button class="chip">${o}</button>`).join('')}</div><div class="fb"></div>`;
+    const fb=$('.fb',q);
+    q.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
+      if(solved) return;
+      if(c.ok.includes(b.textContent)){ solved=true; b.classList.add('ok'); if(!tried) ok++; const w=b.textContent; q.querySelector('.gap').textContent=w.charAt(0).toUpperCase()+w.slice(1); fb.className='fb ok'; fb.textContent=`¡Correcto! «${w}» es de ${c.lab}.`;
+        i++; $('#sc',el).textContent=`${Math.min(i+1,6)} / 6 · ✓ ${ok}`;
+        if(i>=6){ setTimeout(()=>done(ok,6),1300); } else { sp.disabled=false; sp.textContent='Girar otra vez'; sp.focus(); } }
+      else { tried=true; b.classList.add('bad','shake'); setTimeout(()=>b.classList.remove('shake'),400); fb.className='fb bad'; fb.textContent='Ese pronombre no es de '+c.lab+'.'; }
+    });
+  }
+}
+
+function gOrder(el,g,done){
+  const parts=g.parts.map(([lab,t],k)=>({lab,t,k})); const pool=shuffle(parts); let next=0, ok=0, tried=false;
+  el.innerHTML=`<div class="ghead"><p class="prompt">${g.intro}</p><span class="score" id="sc">0 / ${parts.length}</span></div>
+    <div class="slots" id="sl"></div><div class="slots" id="pl">${pool.map(p=>`<button class="frag" data-k="${p.k}">${p.t}</button>`).join('')}</div><div class="fb"></div>`;
+  const fb=$('.fb',el);
+  el.querySelectorAll('.frag').forEach(f=>f.onclick=()=>{
+    const k=+f.dataset.k; const p=parts[k];
+    const isNext = p.lab===parts[next].lab;
+    if(isNext){ if(!tried) ok++; tried=false; f.remove(); $('#sl',el).insertAdjacentHTML('beforeend',`<div class="slot pop" data-k="${k}"><b>${p.lab}</b>${p.t}</div>`); next++; $('#sc',el).textContent=`${next} / ${parts.length}`; fb.className='fb ok'; fb.textContent='¡Bien! Ahora toca: '+(parts[next]?.lab||'¡terminado!').toLowerCase()+'.'; if(next===parts.length) setTimeout(()=>done(ok,parts.length),1200); }
+    else { tried=true; f.classList.add('shake'); setTimeout(()=>f.classList.remove('shake'),400); fb.className='fb bad'; fb.textContent='Todavía no. Busca '+(next===0?'el título':'la parte que va ahora: '+parts[next].lab.toLowerCase())+'.'; }
+  });
+}
+
+home();
+</script>
+</body>
+</html>
